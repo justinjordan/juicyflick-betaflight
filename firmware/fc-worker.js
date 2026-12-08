@@ -27,7 +27,7 @@
 //   Float64 values from byte 64 (VALUES, 512 of them): numbers in and out
 //   Bytes from byte 64 + 4096 (BYTES): UART data in, UART data and EEPROM out
 // Requests (numbers in VALUES unless said otherwise):
-//   RUN  1: in  [untilUs, baroM or NaN, rc count, rc us..., erpm count, erpm...,
+//   RUN  1: in  [untilUs, baroM or NaN, battery volts and amps or NaN NaN, rc count, rc us..., erpm count, erpm...,
 //               gyro FRD rad/s x3, specific force FRD m/s^2 x3, attitude quat wxyz x4]
 //           out [ok (0: the firmware reset itself; send "reboot"), timeUs, armed,
 //                arming-disable flags, motor count, motor outputs 0..1...]
@@ -90,6 +90,8 @@ function handle(code) {
     const untilUs = f64[i++];
     const baro = f64[i++];
     if (!Number.isNaN(baro)) fc.setBaro(baro);
+    const volts = f64[i++], amps = f64[i++];
+    if (!Number.isNaN(volts)) fc.setBattery(volts, amps);
     const rc = [];
     for (let k = f64[i++]; k > 0; k--) rc.push(f64[i++]);
     if (rc.length) fc.setRc(rc);

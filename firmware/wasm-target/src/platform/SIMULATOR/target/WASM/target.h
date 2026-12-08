@@ -135,6 +135,44 @@
 #define USE_BLACKBOX
 #define USE_BLACKBOX_VIRTUAL
 
+// OSD over MSP DisplayPort, as with digital FPV goggles (DJI, HDZero,
+// Walksnail): the board's UART2 is wired to the goggles, which here are the
+// page's FPV view. It reads the MSP DisplayPort frames Betaflight sends on
+// UART2 and draws the characters over the camera image, in any video format
+// (HD, PAL, NTSC). The OSD's port and device come from these defaults
+// (osd_uart, osd_displayport_device), so the pilot has nothing to set up.
+#define MSP_DISPLAYPORT_UART    SERIAL_PORT_USART2
+// common_pre.h leaves the OSD out of SITL builds and is read before this
+// file, so the OSD's feature set (as common_pre.h gives every other build) is
+// spelled out here. No MAX7456 chip: SD (PAL/NTSC) grids go over DisplayPort.
+#define USE_OSD
+#define USE_OSD_SD
+#define USE_OSD_HD
+#define USE_CANVAS
+#define USE_CMS
+#define USE_CMS_FAILSAFE_MENU
+#define USE_EXTENDED_CMS_MENUS
+#define USE_CMS_GPS_RESCUE_MENU
+#define USE_MSP_DISPLAYPORT
+#define USE_OSD_OVER_MSP_DISPLAYPORT
+#define USE_OSD_ADJUSTMENTS
+#define USE_OSD_PROFILES
+#define USE_OSD_STICK_OVERLAY
+#define USE_OSD_CUSTOM_TEXT
+#define USE_OSD_QUICK_MENU
+#define USE_RC_STATS
+#define USE_SPEC_PREARM_SCREEN
+
+// Battery monitoring through the ADC, as on a real flight controller: the
+// page gives the battery voltage and current draw (bf_set_battery), and
+// wasm_platform.c turns them into the readings of a VBAT pin behind the usual
+// 10k:1k divider (vbat_scale 110) and a current sensor of 10 mV/A
+// (ibata_scale 100, up to 330 A on a 3.3 V ADC).
+#define USE_ADC
+#define DEFAULT_VOLTAGE_METER_SOURCE    VOLTAGE_METER_ADC
+#define DEFAULT_CURRENT_METER_SOURCE    CURRENT_METER_ADC
+#define DEFAULT_CURRENT_METER_SCALE     100
+
 // A buzzer on a GPIO pin, as on most flight controllers: Betaflight switches
 // the pin, the buzzer makes the tone. The pin is made up (the simulator has no
 // ports); wasm_platform.c recognizes it and the page hears the buzzer through
@@ -146,9 +184,7 @@
 #undef USE_STACK_CHECK // I think SITL don't need this
 #undef USE_DASHBOARD
 #undef USE_TELEMETRY_LTM
-#undef USE_ADC
 #undef USE_VCP
-#undef USE_OSD
 #undef USE_RX_PPM
 #undef USE_RX_PWM
 #undef USE_SERIALRX
@@ -161,11 +197,12 @@
 #undef USE_SERIALRX_SUMH
 #undef USE_SERIALRX_XBUS
 #undef USE_LED_STRIP
+#undef USE_MAX7456
+#undef USE_FRSKYOSD
 #undef USE_TELEMETRY_FRSKY_HUB
 #undef USE_TELEMETRY_HOTT
 #undef USE_TELEMETRY_SMARTPORT
 #undef USE_RESOURCE_MGMT
-#undef USE_CMS
 #undef USE_TELEMETRY_CRSF
 #undef USE_TELEMETRY_GHST
 #undef USE_TELEMETRY_IBUS

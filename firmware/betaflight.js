@@ -10,6 +10,8 @@
 // example), and exposes the simulator interface: IMU in, RC channels in,
 // motor outputs out, and the UARTs as byte streams.
 
+import { mergeEeprom } from "./eeprom-merge.js";
+
 const enc = new TextEncoder();
 
 export class BetaflightFC {
@@ -32,7 +34,7 @@ export class BetaflightFC {
     this.rc = null;
   }
 
-  async boot() {
+  async boot(keepDefaults = false) {
     const { wasmUrl, log } = this.options;
     this.m = await this.createModule({
       locateFile: (p) => (p.endsWith(".wasm") && wasmUrl ? wasmUrl : p),
@@ -55,6 +57,17 @@ export class BetaflightFC {
     this.erpmPtr = m._bf_esc_erpm_buffer ? m._bf_esc_erpm_buffer() >> 2 : -1;
     this.soundsRead = 0; // a new instance starts its sound events from 0
     this.eepromSnapshot = this.readEeprom();
+    // A firmware update that adds settings makes Betaflight start over from
+    // defaults; put the quad's own settings back and boot again with them
+    if (this.eeprom && !keepDefaults) {
+      const merged = mergeEeprom(this.eeprom, this.eepromSnapshot);
+      if (merged) {
+        this.options.log && this.options.log(`[sim] firmware update: kept ${merged.kept} settings groups, ${merged.reset} new or changed ones start from defaults`);
+        this.eeprom = merged.eeprom;
+        await this.boot(true);
+        this.eepromSnapshot = null; // report the merged settings to be stored
+      }
+    }
     return this;
   }
 
@@ -78,6 +91,12 @@ export class BetaflightFC {
 
   setBaro(altitudeM) {
     this.m._bf_set_baro(altitudeM);
+  }
+
+  // The battery the flight controller measures: pack voltage and current
+  // draw, read through its ADC as on a real board (see target.h)
+  setBattery(volts, amps) {
+    this.m._bf_set_battery(volts, amps);
   }
 
   // channels: microseconds, AETR1234 order (Betaflight's default channel map).
