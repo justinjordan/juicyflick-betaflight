@@ -1,0 +1,4 @@
+third_party/
+configurator/app/
+.DS_Store
+node_modules/
