@@ -264,12 +264,12 @@
 
   // Tabs for hardware the simulated quad doesn't have, or that would cut the
   // link to the game: flashing firmware, UART setup (the Configurator talks to
-  // the sim over UART1), GPS, video transmitter, LED strip, servos,
+  // the sim over UART1), GPS, OSD, video transmitter, LED strip, servos,
   // Blackbox logging and its viewer, flight plans, autotune. They're hidden
   // from the sidebar, not removed: the Configurator itself is unchanged.
   // Matched by label, in the Configurator's own translations.
   const HIDDEN_TABS = [
-    "tabFirmwareFlasher", "tabPreflight", "tabFlightPlan", "tabPorts", "tabGPS", "tabVtx",
+    "tabFirmwareFlasher", "tabPreflight", "tabFlightPlan", "tabPorts", "tabGPS", "tabOsd", "tabVtx",
     "tabLedStrip", "tabServos", "tabOnboardLogging", "tabBlackboxViewer", "tabLogging", "tabAutotune",
   ];
   const hiddenLabels = new Set();
