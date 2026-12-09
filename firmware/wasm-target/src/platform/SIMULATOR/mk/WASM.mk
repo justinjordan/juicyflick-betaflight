@@ -60,7 +60,7 @@ CFLAGS_DISABLED := -Werror -Wunsafe-loop-optimizations -fuse-linker-plugin
 
 # Functions the page calls (see wasm_platform.c and serial_wasm.c)
 # (one line: a backslash continuation would put spaces into the list)
-WASM_EXPORTS := _bf_init,_bf_run_until_us,_bf_time_us,_bf_set_imu,_bf_set_baro,_bf_rc_buffer,_bf_rc_commit,_bf_motor_buffer,_bf_motor_count,_bf_esc_erpm_buffer,_bf_is_armed,_bf_arming_disable_flags,_bf_arming_disable_flag_name,_bf_sound_events,_bf_sound_event_count,_bf_eeprom_ptr,_bf_eeprom_size,_bf_uart_buffer,_bf_uart_rx,_bf_uart_tx,_bf_uart_count,_malloc,_free
+WASM_EXPORTS := _bf_init,_bf_run_until_us,_bf_time_us,_bf_set_imu,_bf_set_baro,_bf_set_battery,_bf_rc_buffer,_bf_rc_commit,_bf_motor_buffer,_bf_motor_count,_bf_esc_erpm_buffer,_bf_is_armed,_bf_arming_disable_flags,_bf_arming_disable_flag_name,_bf_sound_events,_bf_sound_event_count,_bf_eeprom_ptr,_bf_eeprom_size,_bf_uart_buffer,_bf_uart_rx,_bf_uart_tx,_bf_uart_count,_malloc,_free
 
 LD_FLAGS    := \
             $(LTO_FLAGS) \

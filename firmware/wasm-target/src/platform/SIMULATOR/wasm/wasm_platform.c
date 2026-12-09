@@ -52,6 +52,7 @@
 #include "build/debug.h"
 
 #include "drivers/accgyro/accgyro.h"
+#include "drivers/adc.h"
 #include "drivers/accgyro/accgyro_virtual.h"
 #include "drivers/barometer/barometer_virtual.h"
 #include "drivers/compass/compass_virtual.h"
@@ -511,6 +512,37 @@ static void feedImu(void)
     if (virtualAccDev && !virtualAccDev->dataReady) {
         virtualAccSet(virtualAccDev, heldAcc[0], heldAcc[1], heldAcc[2]);
     }
+}
+
+// Battery: what the FC's ADC pins read. VBAT is the battery voltage behind a
+// 10k:1k divider, the current sensor gives 10 mV per amp (target.h); the ADC
+// is 12 bits over 3.3 V. Betaflight's battery monitor does the rest (scales,
+// filters, cell count, warnings, mAh drawn).
+#define ADC_FULL_SCALE      4095.0
+#define ADC_VREF_V          3.3
+#define VBAT_DIVIDER        11.0
+#define CURRENT_V_PER_A     0.010
+static uint16_t adcRaw[ADC_SOURCE_COUNT];
+
+static uint16_t adcFromPinVolts(double volts)
+{
+    return (uint16_t)constrain(lrint(volts / ADC_VREF_V * ADC_FULL_SCALE), 0, (long)ADC_FULL_SCALE);
+}
+
+EMSCRIPTEN_KEEPALIVE void bf_set_battery(double volts, double amps)
+{
+    adcRaw[ADC_BATTERY] = adcFromPinVolts(volts / VBAT_DIVIDER);
+    adcRaw[ADC_CURRENT] = adcFromPinVolts(amps * CURRENT_V_PER_A);
+}
+
+void adcInit(const struct adcConfig_s *config)
+{
+    UNUSED(config);
+}
+
+uint16_t adcGetValue(adcSource_e source)
+{
+    return (source >= 0 && source < ADC_SOURCE_COUNT) ? adcRaw[source] : 0;
 }
 
 // RC: the page writes up to SIMULATOR_MAX_RC_CHANNELS values (1000-2000 us,
